@@ -30,6 +30,7 @@ const MAX_FRAME_BYTES = 1024 * 1024; // 1 MB per message is plenty for a 640px J
 const PREVIEW_MAX_WIDTH = 480; // camera mode: preview frames sent to the browser
 const PREVIEW_INTERVAL_MS = 100; // ~10 fps preview
 const STABLE_HOLD_MS = 3_000; // both readings must stay stable this long before we auto-stop
+const MAX_TRACE_SAMPLES = 300; // per waveform per message (~10 s at 30 Hz), bounds message size
 
 // SDK native state is process-global → run one measurement at a time.
 let sessionActive = false;
@@ -175,12 +176,13 @@ function handleConnection(ws: WebSocket) {
       console.log(`[smartspectra] ${config.measureInput} mode: ${fps} fps, ${stats.framesAccepted}/${stats.framesIn} accepted${kb}`);
       stats.framesIn = stats.framesAccepted = stats.frameBytes = 0;
     }, 5_000);
+    const maxSeconds = config.measureMaxSeconds;
     limitTimer = setTimeout(() => {
       send(ws, { type: "done", reason: "time_limit" });
       ws.close(1000, "Time limit reached");
-    }, config.measureMaxSeconds * 1000);
+    }, maxSeconds * 1000);
 
-    send(ws, { type: "ready", maxSeconds: config.measureMaxSeconds, input: config.measureInput });
+    send(ws, { type: "ready", maxSeconds, input: config.measureInput });
   }
 
   // Browser mode. Frame packet = [8 bytes: float64 capture timestamp in µs, LE][JPEG bytes]
@@ -248,12 +250,32 @@ function createSdk(
     send(ws, { type: "status", code, message: validationMessage(code, hint) });
   });
 
-  // Live readings: forward the latest sample of each
+  // Waveforms: only samples newer than the last one sent (works whether packets overlap or not)
+  const lastTraceTs = { breath: -Infinity, pulse: -Infinity };
+  function newSamples(
+    kind: keyof typeof lastTraceTs,
+    samples: { value?: number | null; timestamp?: number | { toNumber(): number } | null }[] | null | undefined,
+  ): [number, number][] {
+    const out: [number, number][] = [];
+    for (const s of samples ?? []) {
+      if (s.value == null || s.timestamp == null) continue;
+      const tsUs = typeof s.timestamp === "number" ? s.timestamp : s.timestamp.toNumber();
+      if (!Number.isFinite(tsUs) || tsUs <= lastTraceTs[kind] || !Number.isFinite(s.value)) continue;
+      lastTraceTs[kind] = tsUs;
+      out.push([tsUs / 1000, s.value]); // [ms, value]
+    }
+    return out.slice(-MAX_TRACE_SAMPLES);
+  }
+
+  // Live readings: forward the latest sample of each, plus new waveform samples
   sdk.on("metrics", (buf) => {
     const m = decodeMetrics(buf);
     const pulse = m.cardio?.pulseRate?.at(-1);
     const breathing = m.breathing?.rate?.at(-1);
-    if (!pulse && !breathing) return;
+    const upper = m.breathing?.upperTrace;
+    const breathTrace = newSamples("breath", upper?.length ? upper : m.breathing?.lowerTrace);
+    const pulseTrace = newSamples("pulse", m.cardio?.arterialPressureTrace);
+    if (!pulse && !breathing && !breathTrace.length && !pulseTrace.length) return;
     send(ws, {
       type: "metrics",
       heartRate: pulse?.value ?? null,
@@ -262,6 +284,8 @@ function createSdk(
       breathingRate: breathing?.value ?? null,
       breathingRateStable: breathing?.stable ?? false,
       breathingRateConfidence: breathing?.confidence ?? null,
+      breathTrace,
+      pulseTrace,
     });
     // null = no new sample for that reading in this packet → keep the previous state
     onStability(pulse ? Boolean(pulse.stable) : null, breathing ? Boolean(breathing.stable) : null);

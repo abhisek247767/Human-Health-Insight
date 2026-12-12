@@ -442,6 +442,265 @@
   font-weight: 600;
 }
 
+/* ---------- Live waveforms (monitor style) ---------- */
+.hi-wave-grid {
+  display: grid;
+  gap: 12px;
+}
+.hi-wave {
+  margin: 0;
+  padding: 14px 16px 10px;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  background: radial-gradient(120% 140% at 0% 0%, #13213a 0%, #0b1220 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--hi-shadow);
+  color: #e2e8f0;
+}
+.hi-wave-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.hi-wave-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.hi-wave-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.hi-wave-live {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  animation: hi-blink 1.6s ease-in-out infinite;
+}
+.hi-wave-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hi-wave-value small {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 500;
+}
+.hi-wave-state {
+  align-self: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hi-wave-state.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+.hi-wave-state.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+.hi-wave-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- Report ---------- */
+.hi-report {
+  display: grid;
+  gap: 20px;
+}
+.hi-report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--hi-primary);
+}
+.hi-report-brand {
+  margin: 0;
+  color: var(--hi-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hi-report-title {
+  margin: 2px 0 4px;
+  font-size: 24px;
+}
+.hi-report-meta {
+  margin: 0;
+  color: var(--hi-muted);
+  font-size: 14px;
+}
+.hi-report-actions {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.hi-report-actions .hi-hint {
+  margin: 0;
+  font-size: 12px;
+}
+.hi-report-summary,
+.hi-report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.hi-report-tile {
+  padding: 16px;
+  border: 1px solid var(--hi-border);
+  border-radius: 14px;
+}
+.hi-report-tile.heart { border-top: 4px solid var(--hi-heart); }
+.hi-report-tile.breath { border-top: 4px solid var(--hi-breath); }
+.hi-report-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hi-muted);
+  font-weight: 600;
+}
+.hi-report-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.hi-report-tile.heart .hi-report-tile-icon { background: var(--hi-heart-soft); color: var(--hi-heart); }
+.hi-report-tile.breath .hi-report-tile-icon { background: var(--hi-breath-soft); color: var(--hi-breath); }
+.hi-report-tile-value {
+  margin: 8px 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hi-report-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hi-report-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.hi-report-facts dt { color: var(--hi-muted); }
+.hi-report-facts dd { margin: 0; font-weight: 600; text-align: right; }
+.hi-report-chart {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--hi-border);
+  border-radius: 14px;
+}
+.hi-report-chart figcaption {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hi-report-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hi-report-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--hi-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.hi-report-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: -8px 0 0;
+  color: var(--hi-muted);
+  font-size: 12px;
+}
+.hi-report-legend span { display: inline-block; width: 22px; height: 0; margin-left: 8px; }
+.hi-report-legend .lg-solid { border-top: 3px solid var(--hi-text); }
+.hi-report-legend .lg-dash { border-top: 2px dashed var(--hi-muted); }
+.hi-report-legend .lg-band { height: 10px; background: rgba(4, 120, 87, 0.15); }
+.hi-report-section {
+  display: grid;
+  gap: 10px;
+}
+.hi-report-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+}
+.hi-report-tips-empty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--hi-border);
+  border-radius: 12px;
+}
+.hi-report-foot {
+  padding-top: 14px;
+  border-top: 1px solid var(--hi-border);
+  color: var(--hi-muted);
+  font-size: 12px;
+}
+.hi-report-foot p { margin: 0 0 4px; }
+
+/* Print / "Save as PDF": only the report */
+@media print {
+  @page { margin: 14mm; }
+  #root > header,
+  .hi-page:has(.hi-report) .hi-container > :not(.hi-report),
+  .hi-no-print {
+    display: none !important;
+  }
+  .hi-page {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .hi-report {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .hi-report-summary,
+  .hi-report-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .hi-report-chart,
+  .hi-report-tile,
+  .hi-report-section {
+    break-inside: avoid;
+  }
+}
+
 /* ---------- Animations ---------- */
 @keyframes hi-beat {
   0%, 100% { transform: scale(1); }
@@ -466,6 +725,9 @@
 @media (max-width: 860px) {
   .hi-grid-2,
   .hi-grid-3,
+  .hi-wave-grid,
+  .hi-report-summary,
+  .hi-report-grid,
   .hi-hero {
     grid-template-columns: 1fr;
   }
